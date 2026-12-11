@@ -73,7 +73,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
 .dd-select-inline { background:var(--card-bg); border:1px solid var(--line); color:var(--ink); padding:6px 12px; border-radius:6px; font-size:16px; }
 .dd-autosave-note { font-size:11px; color:var(--ink-soft); margin-top:-8px; margin-bottom:16px; min-height:14px; }
 /* Shopping mode */
-.shop-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.shop-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
 .shop-header h1 { margin:0; font-size:22px; }
 .shop-add-row { display:flex; gap:8px; margin-bottom:20px; }
 .shop-add-row input { flex:1; font-size:16px; padding:14px; border:1px solid var(--line); border-radius:8px; }
@@ -169,7 +169,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
 
   let state = {
     recipes: [], thisWeek: [], tab: 'recipes', mode: 'app', search: '',
-    proteinFilter: null, bucketFilter: null, checkedGrocery: {}, extraGrocery: [],
+    proteinFilter: null, bucketFilter: null, checkedGrocery: {}, extraGrocery: [], clearedGroceryRecipes: [],
     staples: ["salt","black pepper","olive oil","vegetable oil","butter","garlic powder","onion powder","cooking spray","flour","sugar"],
     staplesActive: {},
     tapOpensView: true,
@@ -311,9 +311,12 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     });
   }
   async function saveMeta(){
+    // Removing a recipe from the plan makes it eligible again if re-added.
+    const planned = new Set(plannedGroceryRecipeIds());
+    state.clearedGroceryRecipes = state.clearedGroceryRecipes.filter(id => planned.has(id));
     const payload = {
       this_week: state.thisWeek, checked_grocery: state.checkedGrocery,
-      extra_grocery: state.extraGrocery, try_chance: state.tryChance, week_size: state.weekSize,
+      extra_grocery: state.extraGrocery, cleared_grocery_recipes: state.clearedGroceryRecipes.slice(), try_chance: state.tryChance, week_size: state.weekSize,
       staples: state.staples, staples_active: state.staplesActive, tap_opens_view: state.tapOpensView,
       updated_at: new Date().toISOString()
     };
@@ -350,6 +353,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
         state.thisWeek = metaRow.this_week || [];
         state.checkedGrocery = metaRow.checked_grocery || {};
         state.extraGrocery = metaRow.extra_grocery || [];
+        state.clearedGroceryRecipes = Array.isArray(metaRow.cleared_grocery_recipes) ? metaRow.cleared_grocery_recipes.filter(id => plannedGroceryRecipeIds().includes(id)) : [];
         state.tryChance = metaRow.try_chance !== undefined && metaRow.try_chance !== null ? metaRow.try_chance : 1;
         state.weekSize = metaRow.week_size || 5;
         state.staples = metaRow.staples !== undefined && metaRow.staples !== null ? metaRow.staples : state.staples;
@@ -1036,7 +1040,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       if(ev.target.closest('[data-swap-idx]') || ev.target.closest('[data-remove-idx]')) return;
       if(state.tapOpensView) openRecipeViewModal(el.dataset.viewId); else openRecipeModal(el.dataset.viewId);
     }));
-    document.getElementById('dd-suggest').addEventListener('click', async () => { state.thisWeek = suggestWeek(); state.checkedGrocery = {}; await saveMeta(); renderWeek(body); });
+    document.getElementById('dd-suggest').addEventListener('click', async () => { state.thisWeek = suggestWeek(); state.clearedGroceryRecipes = []; state.checkedGrocery = {}; await saveMeta(); renderWeek(body); });
     document.getElementById('dd-guided').addEventListener('click', () => openGuidedModal(body));
     document.getElementById('dd-try-chance').addEventListener('change', async e => { state.tryChance = parseFloat(e.target.value); await saveMeta(); });
     document.getElementById('dd-week-size').addEventListener('change', async e => {
@@ -1103,6 +1107,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       const maxLeftovers = parseInt(back.querySelector('#g-leftovers').value);
       const result = guidedSuggestWeek(proteinCounts, maxTimeVal ? +maxTimeVal : null, isNaN(maxLeftovers) ? 1 : maxLeftovers);
       state.thisWeek = result.picked;
+      state.clearedGroceryRecipes = [];
       state.checkedGrocery = {};
       await saveMeta(); back.remove(); renderWeek(weekBody);
       if(result.shortfalls.length){ alert("Couldn't fully fill your request: " + result.shortfalls.map(s => `${s.protein} — wanted ${s.count}, only found ${s.found}`).join('; ')); }
@@ -1185,9 +1190,34 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     return state.staples.some(s => n.includes(s.toLowerCase()));
   }
 
+  // The shopping list is derived from planned recipes, except those already cleared.
+  function plannedGroceryRecipeIds(){
+    return Array.from(new Set(uniqueWeekIds())).filter(Boolean);
+  }
+
+  function groceryRecipeIds(){
+    const cleared = new Set(state.clearedGroceryRecipes);
+    return plannedGroceryRecipeIds().filter(id => !cleared.has(id));
+  }
+
+  async function clearGroceryList(){
+    if(!confirm('Clear all shopping list items, including unchecked items and manually added items? Your planned recipes will stay in This Week.')) return false;
+    state.clearedGroceryRecipes = plannedGroceryRecipeIds();
+    state.extraGrocery = [];
+    state.checkedGrocery = {};
+    state.staplesActive = {};
+    await saveMeta();
+    return true;
+  }
+
+  async function restoreGroceryRecipeItems(){
+    state.clearedGroceryRecipes = [];
+    await saveMeta();
+  }
+
   function buildGroceryList(){
     const groups = {};
-    uniqueWeekIds().forEach(id => {
+    groceryRecipeIds().forEach(id => {
       const r = getRecipe(id);
       if(!r) return;
       (r.ingredients||[]).forEach(ing => {
@@ -1238,15 +1268,18 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     }
     const groups = buildGroceryList();
     const catOrder = CATS.filter(c => groups[c]);
-    const missing = uniqueWeekIds().map(id=>getRecipe(id)).filter(r => r && (!r.ingredients || r.ingredients.length===0));
+    const missing = groceryRecipeIds().map(id=>getRecipe(id)).filter(r => r && (!r.ingredients || r.ingredients.length===0));
     body.innerHTML = `
       <div class="dd-toolbar">
-        <span class="dd-help">Combined from: ${uniqueWeekIds().map(id=>esc(getRecipe(id)?.name||'')).join(', ') || 'nothing planned yet'}</span>
+        <span class="dd-help">Combined from: ${groceryRecipeIds().map(id=>esc(getRecipe(id)?.name||'')).join(', ') || 'nothing planned yet'}</span>
         <div style="flex:1;"></div>
         <button class="dd-btn secondary" id="dd-manage-staples">Manage staples</button>
         <button class="dd-btn secondary" id="dd-copy">Copy as text</button>
         <button class="dd-btn secondary" id="dd-reset-check">Uncheck all</button>
+        <button class="dd-btn danger" id="dd-clear-grocery">Clear List</button>
+        ${state.clearedGroceryRecipes.length ? `<button class="dd-btn secondary" id="dd-restore-grocery">Restore recipe items</button>` : ''}
       </div>
+      ${state.clearedGroceryRecipes.length && !groceryRecipeIds().length && !state.extraGrocery.length ? `<div class="dd-empty"><div class="display">Shopping list cleared</div>Your planned recipes are unchanged. Add items in Shopping Mode or restore recipe items above.</div>` : ''}
       ${missing.length ? `<div class="dd-warn-banner">${missing.map(r=>esc(r.name)).join(', ')} ${missing.length>1?"don't":"doesn't"} have ingredients entered yet.</div>` : ''}
       ${catOrder.map(cat => `
         <div class="dd-glist-cat">
@@ -1310,8 +1343,11 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     }));
     document.getElementById('dd-manage-staples').addEventListener('click', () => openStaplesModal(body));
     document.getElementById('dd-reset-check').addEventListener('click', async () => { state.checkedGrocery = {}; await saveMeta(); renderGrocery(body); });
+    document.getElementById('dd-clear-grocery').addEventListener('click', async () => { if(await clearGroceryList()) render(); });
+    const restore = document.getElementById('dd-restore-grocery');
+    if(restore) restore.addEventListener('click', async () => { await restoreGroceryRecipeItems(); render(); });
     document.getElementById('dd-copy').addEventListener('click', () => {
-      let text = "Grocery List — " + uniqueWeekIds().map(id=>getRecipe(id)?.name).join(', ') + "\n\n";
+      let text = "Grocery List — " + groceryRecipeIds().map(id=>getRecipe(id)?.name).join(', ') + "\n\n";
       catOrder.forEach(cat => {
         text += cat.toUpperCase() + "\n";
         Object.values(groups[cat]).forEach(item => {
@@ -1351,7 +1387,11 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     root.innerHTML = `
       <div class="shop-header">
         <h1>🛒 Shopping Mode</h1>
-        <button class="dd-btn secondary" id="shop-exit">Exit</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="dd-btn danger" id="shop-clear">Clear List</button>
+          ${state.clearedGroceryRecipes.length ? `<button class="dd-btn secondary" id="shop-restore">Restore recipe items</button>` : ''}
+          <button class="dd-btn secondary" id="shop-exit">Exit</button>
+        </div>
       </div>
       <div class="shop-add-row">
         <input type="text" id="shop-add-input" placeholder="Add an item not tied to a recipe…"/>
@@ -1364,9 +1404,12 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
             <div>${esc(r.label)}</div>
             ${r.from?`<div class="shop-from">${esc(r.from)}</div>`:''}
           </div>
-        `).join('') : `<div class="dd-empty"><div class="display">Nothing on the list yet</div>Plan some recipes for this week, or add items above.</div>`}
+        `).join('') : `<div class="dd-empty"><div class="display">Nothing on the list yet</div>${state.clearedGroceryRecipes.length ? 'Your planned recipes are unchanged. Add items above or restore recipe items.' : 'Plan some recipes for this week, or add items above.'}</div>`}
       </div>
     `;
+    document.getElementById('shop-clear').addEventListener('click', async () => { if(await clearGroceryList()) render(); });
+    const restore = document.getElementById('shop-restore');
+    if(restore) restore.addEventListener('click', async () => { await restoreGroceryRecipeItems(); render(); });
     document.getElementById('shop-exit').addEventListener('click', () => { state.mode='app'; render(); });
     document.getElementById('shop-add-btn').addEventListener('click', () => {
       const input = document.getElementById('shop-add-input');
