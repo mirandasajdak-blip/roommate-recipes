@@ -450,7 +450,17 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   function bindFavorites(grid,rerender){grid.querySelectorAll('.dd-favorite').forEach(el=>el.addEventListener('click',async ev=>{ev.stopPropagation();const r=getRecipe(el.dataset.id);if(!r)return;el.disabled=true;const previous=r.favorite;r.favorite=!r.favorite;const ok=await saveRecipeRow(r);if(!ok)r.favorite=previous;rerender();}));}
   function readShopView(){try{return localStorage.getItem('recipe-shopping-view')==='category'?'category':'flat';}catch(e){return 'flat';}}
   let shoppingView=readShopView(), purchasedOpen=false;
-  function groceryRows(groups){const rows=[];Object.entries(groups).forEach(([cat,items])=>Object.values(items).forEach(item=>{const key=cat+'|'+item.name+'|'+item.unit;if(item.isStaple&&!state.staplesActive[key])return;const amount=formatAmount(item.amount);const qty=(item.unit==='count'?amount:`${amount} ${item.unit}`).trim();rows.push({type:'recipe',category:cat,key,label:qty?`${item.name} (${qty})`:item.name,sortName:item.name,from:item.from.join(' & '),checked:!!state.checkedGrocery[key]});}));state.extraGrocery.forEach(item=>rows.push({type:'extra',category:guessCategory(item.name),key:item.id,label:item.name,sortName:item.name,from:'',checked:!!item.checked}));return rows.sort((a,b)=>a.sortName.localeCompare(b.sortName,undefined,{sensitivity:'base'}));}
+  function groceryRows(groups){
+    const rows=[];
+    Object.entries(groups).forEach(([cat,items])=>Object.values(items).forEach(item=>{
+      const key=groceryItemKey(cat,item);
+      if(item.isStaple&&!groceryFlag(state.staplesActive,cat,item,false))return;
+      const qty=shoppingQuantity(item);
+      rows.push({type:'recipe',category:cat,key,label:qty?`${item.name} (${qty})`:item.name,sortName:item.name,from:item.from.join(' & '),checked:groceryFlag(state.checkedGrocery,cat,item,true)});
+    }));
+    state.extraGrocery.forEach(item=>rows.push({type:'extra',category:guessCategory(item.name),key:item.id,label:item.name,sortName:item.name,from:'',checked:!!item.checked}));
+    return rows.sort((a,b)=>a.sortName.localeCompare(b.sortName,undefined,{sensitivity:'base'}));
+  }
   function shoppingProgress(rows){const done=rows.filter(r=>r.checked).length,total=rows.length;return `<div class="shop-progress"><div class="progress-label"><strong>${total-done} <span>${total-done===1?'item':'items'} left</span></strong><span>${done} of ${total} purchased</span></div><div class="progress-track" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="${total||1}" aria-valuenow="${done}"><div style="width:${total?done/total*100:0}%"></div></div></div>`;}
   function shoppingRow(r){return `<button type="button" class="shop-row ${r.checked?'checked':''}" data-type="${r.type}" data-key="${esc(r.key)}" aria-pressed="${r.checked}"><span class="shop-box">${r.checked?icon('check'):''}</span><span class="shop-text"><span>${esc(r.label)}</span>${r.from?`<span class="shop-from">${esc(r.from)}</span>`:''}</span></button>`;}
 
@@ -1227,9 +1237,112 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     }));
   }
 
+  // Shopping-only aliases: never modify saved recipe ingredients.
+  const SHOP_ALIASES = new Map();
+  function shoppingAlias(category, name, aliases, allowSize=false){
+    const entry = {category,name,allowSize};
+    [name,...aliases.split('|')].filter(Boolean).forEach(alias=>SHOP_ALIASES.set(alias,entry));
+  }
+  const produce = (name,aliases,allowSize=true)=>shoppingAlias('Produce',name,aliases,allowSize);
+  produce('yellow onions','onion|onions|yellow onion');
+  produce('red onions','red onion');
+  produce('white onions','white onion');
+  produce('sweet onions','sweet onion');
+  produce('vidalia onions','vidalia onion');
+  produce('green onions','green onion|scallion|scallions|spring onion|spring onions',false);
+  produce('shallots','shallot');
+  produce('green bell peppers','bell pepper|bell peppers|green bell pepper');
+  produce('red bell peppers','red bell pepper');
+  produce('yellow bell peppers','yellow bell pepper');
+  produce('orange bell peppers','orange bell pepper');
+  produce('jalapeños','jalapeno|jalapenos|jalapeño');
+  produce('serrano peppers','serrano pepper');
+  produce('carrots','carrot');
+  produce('baby carrots','baby carrot',false);
+  produce('celery','celery stalk|celery stalks|stalk of celery|stalks of celery|celery rib|celery ribs|rib of celery|ribs of celery',false);
+  produce('garlic cloves','garlic clove|clove of garlic|cloves of garlic|clove garlic|cloves garlic',false);
+  produce('garlic bulbs','garlic bulb|bulb of garlic|bulbs of garlic|head of garlic|heads of garlic|garlic head|garlic heads',false);
+  produce('garlic','fresh garlic',false);
+  for(const [plural,singular] of [['potatoes','potato'],['russet potatoes','russet potato'],['yukon gold potatoes','yukon gold potato'],['red potatoes','red potato'],['sweet potatoes','sweet potato'],['tomatoes','tomato'],['roma tomatoes','roma tomato'],['cherry tomatoes','cherry tomato'],['grape tomatoes','grape tomato'],['lemons','lemon'],['limes','lime'],['oranges','orange'],['apples','apple'],['bananas','banana'],['avocados','avocado'],['cucumbers','cucumber'],['zucchini','zucchinis'],['eggplants','eggplant'],['mushrooms','mushroom'],['button mushrooms','button mushroom'],['cremini mushrooms','cremini mushroom'],['portobello mushrooms','portobello mushroom'],['broccoli','broccoli'],['cauliflower','cauliflower'],['leeks','leek'],['radishes','radish'],['pears','pear'],['peaches','peach'],['strawberries','strawberry'],['blueberries','blueberry'],['raspberries','raspberry'],['cabbage','cabbages'],['green cabbage','green cabbages'],['red cabbage','red cabbages']]) produce(plural,singular);
+  for(const [name,aliases] of [['fresh basil','basil leaves|fresh basil leaves'],['fresh parsley','parsley leaves|fresh parsley leaves'],['fresh cilantro','cilantro leaves|fresh cilantro leaves'],['fresh spinach','fresh spinach leaves'],['fresh ginger','ginger root|fresh ginger root']]) produce(name,aliases,false);
+  const meat=(name,aliases)=>shoppingAlias('Meat',name,aliases);
+  for(const [name,aliases] of [['chicken breasts','chicken breast'],['boneless skinless chicken breasts','boneless skinless chicken breast|boneless, skinless chicken breast|boneless, skinless chicken breasts|skinless boneless chicken breast|skinless boneless chicken breasts'],['chicken thighs','chicken thigh'],['boneless skinless chicken thighs','boneless skinless chicken thigh|boneless, skinless chicken thigh|boneless, skinless chicken thighs'],['chicken drumsticks','chicken drumstick'],['chicken wings','chicken wing'],['pork chops','pork chop'],['pork tenderloin','pork tenderloins'],['ground beef','minced beef'],['ground turkey','minced turkey'],['ground pork','minced pork'],['ground chicken','minced chicken'],['bacon','bacon strips|strips of bacon|bacon slices|slices of bacon'],['italian sausage','italian sausages'],['steaks','steak']]) meat(name,aliases);
+  const dairy=(name,aliases)=>shoppingAlias('Dairy & Eggs',name,aliases);
+  for(const [name,aliases] of [['eggs','egg'],['large eggs','large egg'],['egg whites','egg white'],['egg yolks','egg yolk'],['butter',''],['unsalted butter',''],['salted butter',''],['milk',''],['whole milk',''],['2% milk','reduced fat milk'],['1% milk','low fat milk'],['skim milk','nonfat milk|fat free milk'],['heavy cream','heavy whipping cream'],['whipping cream',''],['half-and-half','half and half'],['sour cream',''],['cream cheese',''],['parmesan','parmesan cheese'],['mozzarella','mozzarella cheese'],['cheddar','cheddar cheese'],['greek yogurt','']]) dairy(name,aliases);
+  const spice=(name,aliases)=>shoppingAlias('Spices & Condiments',name,aliases);
+  for(const [name,aliases] of [['black pepper','ground black pepper|freshly ground black pepper'],['white pepper','ground white pepper|freshly ground white pepper'],['cayenne pepper','cayenne|ground cayenne pepper'],['black peppercorns','black peppercorn'],['white peppercorns','white peppercorn'],['red pepper flakes','crushed red pepper|crushed red pepper flakes'],['garlic powder',''],['onion powder',''],['salt',''],['kosher salt',''],['sea salt',''],['table salt',''],['paprika',''],['smoked paprika',''],['sweet paprika',''],['hot paprika',''],['cumin','ground cumin'],['cumin seeds','cumin seed'],['cinnamon','ground cinnamon'],['cinnamon sticks','cinnamon stick'],['dried basil',''],['dried oregano',''],['dried thyme',''],['olive oil',''],['extra virgin olive oil','extra-virgin olive oil|evoo'],['vegetable oil',''],['canola oil',''],['soy sauce',''],['low sodium soy sauce','low-sodium soy sauce'],['mayonnaise','mayo'],['ketchup',''],['dijon mustard',''],['yellow mustard',''],['cooking spray',''],['white vinegar','distilled white vinegar'],['apple cider vinegar','cider vinegar'],['balsamic vinegar',''],['vanilla extract','pure vanilla extract']]) spice(name,aliases);
+  const grain=(name,aliases)=>shoppingAlias('Grains & Bread',name,aliases);
+  for(const [name,aliases] of [['all-purpose flour','all purpose flour|ap flour|flour'],['bread flour',''],['cake flour',''],['whole wheat flour','whole-wheat flour'],['self-rising flour','self rising flour'],['rice',''],['white rice',''],['brown rice',''],['basmati rice',''],['jasmine rice',''],['bread crumbs','breadcrumbs'],['panko bread crumbs','panko breadcrumbs|panko'],['tortillas','tortilla'],['flour tortillas','flour tortilla'],['corn tortillas','corn tortilla'],['hamburger buns','hamburger bun'],['hot dog buns','hot dog bun']]) grain(name,aliases);
+  const pantry=(name,aliases)=>shoppingAlias('Pantry & Canned',name,aliases);
+  for(const [name,aliases] of [['chickpeas','chickpea|garbanzo bean|garbanzo beans'],['canned chickpeas','canned garbanzo beans|canned garbanzo bean|canned chickpea'],['black beans','black bean'],['kidney beans','kidney bean'],['tomato paste',''],['tomato sauce',''],['canned diced tomatoes',''],['canned crushed tomatoes',''],['peanut butter',''],['granulated sugar','white sugar|sugar'],['brown sugar',''],['light brown sugar',''],['dark brown sugar',''],['powdered sugar','confectioners sugar|confectioners’ sugar|confectioners\' sugar|icing sugar'],['baking soda','bicarbonate of soda'],['baking powder',''],['cornstarch','corn starch'],['yeast',''],['active dry yeast',''],['instant yeast',''],['pickles','pickle']]) pantry(name,aliases);
+  for(const name of ['chicken stock','chicken broth','beef stock','beef broth','vegetable stock','vegetable broth','low sodium chicken broth','low sodium chicken stock']) shoppingAlias('Beverages & Broths',name,'');
+
+  const SHOP_PREP = '(?:(?:finely|roughly|thinly|freshly)\\s+)?(?:chopped|diced|minced|sliced|peeled|trimmed|crushed|grated|shredded|cubed|julienned|halved|quartered|seeded|cored)';
+  function shoppingName(raw,unit='count'){
+    const original=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');
+    let cleaned=original, size='';
+    // Strip only recognized preparation phrases, and only use the result for known ingredients.
+    for(let i=0;i<5;i++){
+      const next=cleaned.replace(new RegExp('^'+SHOP_PREP+'\\s+'),'')
+        .replace(new RegExp('(?:,\\s*|\\s+|\\s*\\()'+SHOP_PREP+'\\)?$'),'').trim();
+      if(next===cleaned) break; cleaned=next;
+    }
+    let match=SHOP_ALIASES.get(original)||SHOP_ALIASES.get(cleaned);
+    if(!match && unit==='count'){
+      const sized=cleaned.match(/^(small|medium|large|extra-large)\s+(.+)$/);
+      if(sized){const candidate=SHOP_ALIASES.get(sized[2]);if(candidate&&candidate.allowSize){match=candidate;size=sized[1];}}
+    }
+    return match?{name:match.name,category:match.category,size}:{name:original,category:null,size:''};
+  }
+  function shoppingMeasure(rawUnit){
+    const raw=String(rawUnit||'count').trim().toLowerCase();
+    const unit=UNIT_SYNONYMS[raw]||raw;
+    if(unit==='oz')return {unit:'lb',factor:1/16,original:unit};
+    if(unit==='kg')return {unit:'g',factor:1000,original:unit};
+    return {unit,factor:1,original:unit};
+  }
+  function shoppingAmount(raw){
+    let s=String(raw??'').trim();
+    if(!s)return null;
+    const unicode={'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅙':'1/6','⅚':'5/6'};
+    s=s.replace(/[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g,(v,offset)=>((offset>0&&/\d/.test(s[offset-1]))?' ':'')+unicode[v]).replace(/⁄/g,'/');
+    const mixed=s.match(/^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/);
+    if(mixed&&+mixed[3]>0)return +(mixed[1]||0)+(+mixed[2]/+mixed[3]);
+    if(/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)&&Number.isFinite(+s))return +s;
+    return null;
+  }
+  function shoppingFormatAmount(value){
+    if(!Number.isFinite(value))return '';
+    const whole=Math.floor(value+1e-9), fraction=value-whole;
+    if(Math.abs(fraction)<1e-8)return String(whole);
+    for(const denominator of [2,3,4,5,6,8,10,12,16]){
+      const numerator=Math.round(fraction*denominator);
+      if(numerator>0&&numerator<denominator&&Math.abs(fraction-numerator/denominator)<1e-8)return `${whole?whole+' ':''}${numerator}/${denominator}`;
+    }
+    return String(+value.toFixed(6));
+  }
+  function shoppingQuantity(item){
+    let unit=item.unit, value=item.amount;
+    if(unit==='lb'&&item.units.size===1&&item.units.has('oz')){unit='oz';value*=16;}
+    if(unit==='g'&&item.units.has('kg')&&(!item.units.has('g')||value>=1000)){unit='kg';value/=1000;}
+    const parts=[];
+    if(item.hasAmount)parts.push(`${shoppingFormatAmount(value)}${unit==='count'?'':' '+unit}`);
+    for(const entry of item.unquantified)parts.push(entry);
+    let qty=parts.join(' + ');
+    const sizes=Object.entries(item.sizes).map(([size,n])=>`${shoppingFormatAmount(n)} ${size}`);
+    if(sizes.length)qty+=(qty?'; ':'')+'including '+sizes.join(', ');
+    return qty;
+  }
+  function groceryItemKey(cat,item){return 'shop-v2|'+JSON.stringify([cat,item.name,item.unit]);}
+  function groceryFlag(flags,cat,item,all){
+    const key=groceryItemKey(cat,item);
+    if(Object.prototype.hasOwnProperty.call(flags,key))return !!flags[key];
+    const keys=[...item.legacyKeys];
+    return keys.length>0&&(all?keys.every(k=>!!flags[k]):keys.some(k=>!!flags[k]));
+  }
   function isStapleName(name){
-    const n = (name||'').toLowerCase();
-    return state.staples.some(s => n.includes(s.toLowerCase()));
+    const identity=shoppingName(name).name;
+    return state.staples.some(s=>String(s).trim()&&shoppingName(s).name===identity);
   }
 
   // The shopping list is derived from planned recipes, except those already cleared.
@@ -1258,18 +1371,30 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   }
 
   function buildGroceryList(){
-    const groups = {};
-    groceryRecipeIds().forEach(id => {
-      const r = getRecipe(id);
-      if(!r) return;
-      (r.ingredients||[]).forEach(ing => {
-        if(!ing || !ing.name) return;
-        const cat = ing.category || 'Other';
-        groups[cat] = groups[cat] || {};
-        const key = ing.name + '|' + ing.unit;
-        if(!groups[cat][key]) groups[cat][key] = {name:ing.name, unit:ing.unit, amount:0, from:[], isStaple: isStapleName(ing.name)};
-        groups[cat][key].amount += parseFraction(ing.amount);
-        groups[cat][key].from.push(r.name);
+    const groups=Object.create(null);
+    groceryRecipeIds().forEach(id=>{
+      const r=getRecipe(id);
+      if(!r)return;
+      (r.ingredients||[]).forEach(ing=>{
+        if(!ing||!String(ing.name||'').trim())return;
+        const measure=shoppingMeasure(ing.unit);
+        const identity=shoppingName(ing.name,measure.unit);
+        const cat=identity.category||ing.category||'Other';
+        const bucket=groups[cat]||(groups[cat]=Object.create(null));
+        const key=JSON.stringify([identity.name,measure.unit]);
+        const item=bucket[key]||(bucket[key]={name:identity.name,unit:measure.unit,amount:0,hasAmount:false,unquantified:[],units:new Set(),sizes:Object.create(null),from:[],legacyKeys:new Set(),isStaple:isStapleName(identity.name)});
+        item.units.add(measure.original);
+        item.legacyKeys.add((ing.category||'Other')+'|'+ing.name+'|'+ing.unit);
+        const amount=shoppingAmount(ing.amount);
+        if(amount!==null){
+          item.amount+=amount*measure.factor;item.hasAmount=true;
+          if(identity.size)item.sizes[identity.size]=(item.sizes[identity.size]||0)+amount;
+        }else{
+          const raw=String(ing.amount??'').trim();
+          const note=raw?`${raw}${measure.original==='count'?'':' '+measure.original}`:'amount not specified';
+          item.unquantified.push(note+(identity.size?' ('+identity.size+')':''));
+        }
+        if(!item.from.includes(r.name))item.from.push(r.name);
       });
     });
     return groups;
@@ -1282,7 +1407,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       <div class="dd-modal">
         <button class="dd-close">&times;</button>
         <h2>Pantry staples</h2>
-        <div class="dd-help" style="margin-bottom:12px;">Anything matching a word here gets pulled out of your grocery list into its own "usually on hand" section — one per line. If you're actually out of something, use "Need this — add to list" on that item instead of editing this list.</div>
+        <div class="dd-help" style="margin-bottom:12px;">Ingredients matching these exact names or approved equivalents get pulled out of your grocery list into its own "usually on hand" section — one per line. If you're actually out of something, use "Need this — add to list" on that item instead of editing this list.</div>
         <div class="dd-field"><textarea id="staples-textarea" style="min-height:180px;">${esc(state.staples.join('\n'))}</textarea></div>
         <div class="dd-modal-actions">
           <button class="dd-btn secondary" id="staples-cancel">Cancel</button>
@@ -1307,7 +1432,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   function shoppingOptions(groups){
     const staples=[];
     Object.entries(groups).forEach(([cat,items])=>Object.values(items).forEach(item=>{
-      if(item.isStaple){const key=cat+'|'+item.name+'|'+item.unit;staples.push({item,key,active:!!state.staplesActive[key]});}
+      if(item.isStaple){const key=groceryItemKey(cat,item);staples.push({item,key,active:groceryFlag(state.staplesActive,cat,item,false)});}
     }));
     return `<details class="shop-options" ${shoppingOptionsOpen?'open':''}>
       <summary>List options &amp; pantry staples</summary>
@@ -1362,7 +1487,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     root.querySelector('#shop-reset-check').addEventListener('click',async()=>{state.checkedGrocery={};state.extraGrocery.forEach(item=>item.checked=false);await saveMeta();renderShoppingMode(root);});
     root.querySelectorAll('[data-need-staple],[data-unstaple]').forEach(el=>el.addEventListener('click',async()=>{
       if(el.hasAttribute('data-need-staple'))state.staplesActive[el.dataset.needStaple]=true;
-      else delete state.staplesActive[el.dataset.unstaple];
+      else state.staplesActive[el.dataset.unstaple]=false;
       await saveMeta();renderShoppingMode(root);
     }));
     root.querySelector('#shop-copy').addEventListener('click',async()=>{
@@ -1396,7 +1521,8 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
         const item = state.extraGrocery.find(x => x.id === el.dataset.key);
         if(item) item.checked = !item.checked;
       } else {
-        state.checkedGrocery[el.dataset.key] = !state.checkedGrocery[el.dataset.key];
+        const row=rows.find(r=>r.type==='recipe'&&r.key===el.dataset.key);
+        if(row)state.checkedGrocery[el.dataset.key] = !row.checked;
       }
       const y=window.scrollY;
       renderShoppingMode(root);
