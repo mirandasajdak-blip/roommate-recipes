@@ -111,6 +111,12 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   .dd-week-slots { grid-template-columns:1fr; }
   .dd-guided-grid { grid-template-columns:1fr !important; }
 }
+
+/* Shared visual system — existing meal-slot layout intentionally unchanged. */
+:root {--shadow:0 2px 8px rgba(25,35,45,.045);--radius:14px;--accent:#a68b62;--muted: #f0eadc;--surface: #fffcf6;}
+*{box-sizing:border-box} input[type="checkbox"]{accent-color:var(--primary)} .dd-chip,.dd-tab{cursor:pointer} body{background:var(--bg);padding:28px 24px 40px;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased} #dd-root{max-width:1200px} button,input,select,textarea{font:inherit} button{touch-action:manipulation} button:focus-visible,.dd-card:focus-visible,.dd-tab:focus-visible,.dd-chip:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px} button:disabled{opacity:.55;cursor:not-allowed} .dd-icon{width:19px;height:19px;display:inline-block;flex-shrink:0;vertical-align:middle} .dd-header{display:block;border-bottom:0;padding:0;margin-bottom:20px} .brand{display:flex;align-items:center;gap:13px;margin-bottom:19px} .brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--primary);color:#fff;flex-shrink:0} .brand-mark .dd-icon{width:26px;height:26px} .dd-header h1{font-size:28px;letter-spacing:-.8px;font-weight:750;line-height:1.2;margin:0 0 4px} .dd-header .sub{font-size:13px} .dd-tabs{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius);padding:6px;gap:5px;box-shadow:var(--shadow)} .dd-tab{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;font-weight:600;color:var(--ink-soft);padding:10px 15px;background:transparent;white-space:nowrap} .dd-tab:hover{background:var(--muted)} .dd-tab.active{background:var(--primary);color:#fff} #dd-shopping-mode-btn{margin-left:auto;background:var(--muted)!important;color:var(--primary)!important;border:0!important} .dd-shared-note{font-size:12px} .dd-btn{border-radius:9px;min-height:38px;font-weight:650;letter-spacing:-.1px} .dd-btn.secondary{background:var(--card-bg)} .dd-btn.danger{background:var(--card-bg)} .dd-btn .dd-icon{width:16px;height:16px;margin-right:4px} .dd-search{border-radius:10px;min-height:44px;padding:10px 14px} .dd-toolbar{gap:10px;margin-bottom:13px} .dd-chip{font-weight:550;padding:6px 12px;font-size:13px;min-height:32px;display:inline-flex;align-items:center;gap:5px} .dd-chip .dd-icon{width:15px;height:15px} .dd-grid{gap:14px;margin-top:18px} .dd-card{border-radius:var(--radius);box-shadow:var(--shadow);padding:17px;transition:border-color .15s,box-shadow .15s} .dd-card:hover{border-color:var(--accent);box-shadow:0 4px 15px rgba(25,35,45,.07)} .recipe-card{display:flex;flex-direction:column;gap:9px;min-height:200px} .recipe-card h3{padding:0;font-size:18px;line-height:1.35;letter-spacing:-.3px;margin:0;overflow-wrap:anywhere} .recipe-top{display:flex;align-items:center;justify-content:space-between} .recipe-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--muted);color:var(--primary)} .recipe-symbol .dd-icon{width:24px;height:24px} .recipe-symbol.vegetarian{background:#e5efe5;color:#48664c} .recipe-symbol.beef,.recipe-symbol.pork{background:#f4e6df;color:#86533c} .recipe-symbol.baking{background:#f3e9d7;color:#80602f} .dd-favorite{border:0;background:transparent;color:var(--ink-soft);width:40px;height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer} .dd-favorite:hover{background:var(--muted)} .dd-favorite.on{color:#a74747} .dd-favorite.on svg{fill:currentColor} .recipe-card .meta{margin:0;align-items:center;gap:6px 9px;font-size:12px} .recipe-card .meta .dd-icon{width:14px;height:14px} .dd-tag{border-radius:5px;padding:3px 7px;font-weight:550} .recipe-card .ingr-preview{border:0;padding:0;margin-bottom:4px;font-size:13px;overflow-wrap:anywhere} .recipe-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px} .recipe-status{font-size:12px;color:var(--ink-soft);font-weight:550} .recipe-card .dd-check{position:static;width:auto;height:auto;min-height:36px;padding:7px 10px;gap:5px;border-radius:8px;font-size:12px;font-weight:650;white-space:nowrap;color:var(--primary)} .recipe-card .dd-check.on{background:var(--muted);color:var(--primary);border-color:var(--accent)} .recipe-card .dd-check .dd-icon{width:15px;height:15px} .dd-slot,.dd-shared-panel{border-radius:var(--radius);box-shadow:var(--shadow)} .dd-slot h4{letter-spacing:-.2px} .dd-modal{background:var(--surface);border-radius:18px;box-shadow:0 16px 55px #0003} .dd-modal h2{letter-spacing:-.5px;padding-right:26px;margin-top:0} .dd-modal-back{background:rgba(15,23,35,.5)} .dd-field label{letter-spacing:.45px} .dd-modal .dd-close{width:36px;height:36px;display:grid;place-items:center;border-radius:9px} .dd-close:hover{background:var(--muted)} .dd-empty{border-radius:var(--radius);background:var(--surface)} .dd-glist-cat{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px 12px;box-shadow:var(--shadow)} .dd-glist-cat h3{margin:12px 0 5px;font-size:15px;letter-spacing:-.2px} .dd-glist-item{padding:10px 0} .dd-glist-item+.dd-glist-item{border-top:1px solid var(--muted)} .dd-glist-check{border-radius:6px} .shop-header{gap:12px;flex-wrap:wrap} .shop-header h1{display:flex;align-items:center;gap:9px;font-size:24px;letter-spacing:-.5px} .shop-progress{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 16px;box-shadow:var(--shadow)} .progress-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--ink-soft);font-size:13px;margin-bottom:10px} .progress-label strong{font-size:25px;line-height:1.15;color:var(--primary);letter-spacing:-.7px} .progress-label strong span{font-size:14px;letter-spacing:0} .progress-track{height:7px;background:var(--muted);border-radius:20px;overflow:hidden} .progress-track>div{height:100%;background:var(--primary);border-radius:20px;transition:width .2s} .shop-add-row input{min-width:0;border-radius:10px;background:var(--card-bg);color:var(--ink)} .shop-view-switch{display:flex;gap:4px;background:var(--muted);border-radius:10px;padding:4px;margin-bottom:16px} .shop-view-switch button{flex:1;border:0;border-radius:7px;background:transparent;color:var(--ink-soft);padding:9px 12px;font-weight:600;cursor:pointer} .shop-view-switch button.active{background:var(--card-bg);color:var(--primary);box-shadow:var(--shadow)} .shop-list{gap:16px} .shop-group{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)} .shop-group h2{font-size:12px;letter-spacing:.65px;text-transform:uppercase;color:var(--primary);margin:0;padding:12px 16px;background:var(--muted);display:flex;justify-content:space-between;align-items:center} .shop-row{width:100%;text-align:left;color:var(--ink);border:0;border-radius:0;gap:12px;font-size:16px;padding:15px 16px;min-height:58px;white-space:normal} .shop-row+.shop-row{border-top:1px solid var(--muted)} .shop-box{border-radius:7px;width:25px;height:25px;flex-shrink:0} .shop-text{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere} .shop-row .shop-from{padding:0;margin:0;line-height:1.25;font-size:12px} .shop-purchased{border:1px solid var(--line);background:var(--card-bg);border-radius:var(--radius);overflow:hidden} .shop-purchased summary{cursor:pointer;padding:14px 16px;font-weight:650;color:var(--ink-soft)} .shop-purchased .shop-group{border:0;border-radius:0;box-shadow:none} .shop-row.checked{background:var(--surface)} .shop-row.checked .shop-box svg{width:18px;height:18px}
+@media(max-width:640px){body{padding:15px 12px 108px} body.shopping-active{padding-bottom:22px} .dd-header{margin-bottom:18px} .brand{gap:10px;margin-bottom:8px} .brand-mark{width:42px;height:42px} .dd-header h1{font-size:23px} .dd-header .sub{font-size:11px} .dd-tabs{position:fixed;z-index:900;bottom:0;left:0;right:0;width:100%;border-radius:16px 16px 0 0;padding:6px 3px calc(7px + env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;gap:0;box-shadow:0 -5px 24px #00000012} .dd-tab{flex:1;min-width:0;flex-direction:column;gap:3px;padding:7px 2px;font-size:10px;line-height:1.2;white-space:normal;text-align:center} .dd-tab .dd-icon{width:21px;height:21px} #dd-shopping-mode-btn{margin-left:0;background:transparent!important} .dd-toolbar .dd-btn{font-size:13px} .dd-search{width:100%;min-width:0} .recipe-card{padding:15px;min-height:185px} .recipe-card .dd-check{min-height:42px} .dd-favorite{width:44px;height:44px} .dd-modal-back{padding:8px} .dd-modal{max-height:calc(100dvh - 16px);padding:18px 14px} .dd-ingr-row input,.dd-ingr-row select{width:100%;min-width:0} .dd-modal-actions .dd-btn{min-height:44px} .shop-row{font-size:16px;padding:15px 13px;min-height:60px} .shop-header h1{font-size:22px} .shop-header .dd-btn{min-height:40px;font-size:12px} .shop-add-row input{padding:12px 10px} .progress-label{font-size:12px} .dd-glist-cat{padding:6px 12px 10px} .dd-glist-item .from{display:block;margin:3px 0 0} }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -406,7 +412,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
 
   function filteredRecipes(){
     let list = state.recipes;
-    if(state.bucketFilter){ list = list.filter(r => (r.bucket||'rotation') === state.bucketFilter); }
+    if(state.bucketFilter){ list = list.filter(r => state.bucketFilter==='favorites'?!!r.favorite:(r.bucket||'rotation') === state.bucketFilter); }
     if(state.proteinFilter){ list = list.filter(r => r.protein === state.proteinFilter); }
     if(state.search.trim()){
       const q = state.search.trim().toLowerCase();
@@ -414,6 +420,18 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     }
     return list.slice().sort((a,b)=> (a.name||'').localeCompare(b.name||''));
   }
+
+  const ICONS = {"book": "<path d=\"M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6\"/>", "pot": "<path d=\"M5 10h14v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 12h2m14 0h2M4 7h16M10 7V4h4v3\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2\"/>", "cart": "<path d=\"M2 3h3l3 12h11l3-8H6\"/><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/>", "cake": "<path d=\"M4 13h16v8H4zM4 16q4-4 8 0 4-4 8 0M12 13V7m0 0c-3-2 0-5 0-5s3 3 0 5\"/>", "leaf": "<path d=\"M20 4C8 3 3 8 5 15s14 8 15-11ZM4 21l11-12\"/>", "fish": "<path d=\"M3 12q8-10 15 0l4-4v8l-4-4Q11 22 3 12Z\"/><circle cx=\"8\" cy=\"11\" r=\".7\"/>", "chicken": "<path d=\"M7 15a5 5 0 0 1 1-7c5-5 11-5 12 0s-3 9-8 9l-4 4a2 2 0 0 1-3-2 2 2 0 0 1-2-3l2-1z\"/>", "meat": "<path d=\"M5 5c7-5 15-1 15 6s-5 10-12 9S1 10 5 5Z\"/><path d=\"M8 8c3-2 8-1 8 3s-3 5-6 5-5-5-2-8Z\"/>", "heart": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5\"/>", "check": "<path d=\"m5 12 4 4L19 6\"/>", "refresh": "<path d=\"M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1\"/>", "list": "<path d=\"M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1\"/>"};
+  function icon(name){ return `<svg class="dd-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||ICONS.pot}</svg>`; }
+  function recipeIcon(r){ return r.kind==='baking'?'cake':r.protein==='Vegetarian'?'leaf':['Chicken','Turkey'].includes(r.protein)?'chicken':['Beef','Pork'].includes(r.protein)?'meat':'pot'; }
+  function cardTop(r){return `<div class="recipe-top"><span class="recipe-symbol ${esc(r.kind==='baking'?'baking':(r.protein||'Other').toLowerCase())}">${icon(recipeIcon(r))}</span><button type="button" class="dd-favorite ${r.favorite?'on':''}" data-id="${esc(r.id)}" aria-pressed="${!!r.favorite}" aria-label="${r.favorite?'Remove from':'Add to'} favorites" title="${r.favorite?'Remove from':'Add to'} favorites">${icon('heart')}</button></div>`;}
+  function cardActions(r,inWeek){return `<div class="recipe-actions"><span class="recipe-status">${r.kind==='baking'?'Baking':r.bucket==='tryList'?'Want to try':'In rotation'}</span><button type="button" class="dd-check ${inWeek?'on':''}" data-id="${esc(r.id)}" aria-pressed="${inWeek}" title="${inWeek?'Remove from this week':'Add to this week'}">${inWeek?icon('check')+' Added to Week':'+ Add to Week'}</button></div>`;}
+  function bindFavorites(grid,rerender){grid.querySelectorAll('.dd-favorite').forEach(el=>el.addEventListener('click',async ev=>{ev.stopPropagation();const r=getRecipe(el.dataset.id);if(!r)return;el.disabled=true;const previous=r.favorite;r.favorite=!r.favorite;const ok=await saveRecipeRow(r);if(!ok)r.favorite=previous;rerender();}));}
+  function readShopView(){try{return localStorage.getItem('recipe-shopping-view')==='category'?'category':'flat';}catch(e){return 'flat';}}
+  let shoppingView=readShopView(), purchasedOpen=false;
+  function groceryRows(groups){const rows=[];Object.entries(groups).forEach(([cat,items])=>Object.values(items).forEach(item=>{const key=cat+'|'+item.name+'|'+item.unit;if(item.isStaple&&!state.staplesActive[key])return;const amount=formatAmount(item.amount);const qty=(item.unit==='count'?amount:`${amount} ${item.unit}`).trim();rows.push({type:'recipe',category:cat,key,label:qty?`${item.name} (${qty})`:item.name,sortName:item.name,from:item.from.join(' & '),checked:!!state.checkedGrocery[key]});}));state.extraGrocery.forEach(item=>rows.push({type:'extra',category:guessCategory(item.name),key:item.id,label:item.name,sortName:item.name,from:'',checked:!!item.checked}));return rows.sort((a,b)=>a.sortName.localeCompare(b.sortName,undefined,{sensitivity:'base'}));}
+  function shoppingProgress(rows){const done=rows.filter(r=>r.checked).length,total=rows.length;return `<div class="shop-progress"><div class="progress-label"><strong>${total-done} <span>${total-done===1?'item':'items'} left</span></strong><span>${done} of ${total} purchased</span></div><div class="progress-track" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="${total||1}" aria-valuenow="${done}"><div style="width:${total?done/total*100:0}%"></div></div></div>`;}
+  function shoppingRow(r){return `<button type="button" class="shop-row ${r.checked?'checked':''}" data-type="${r.type}" data-key="${esc(r.key)}" aria-pressed="${r.checked}"><span class="shop-box">${r.checked?icon('check'):''}</span><span class="shop-text"><span>${esc(r.label)}</span>${r.from?`<span class="shop-from">${esc(r.from)}</span>`:''}</span></button>`;}
 
   function render(){
     const root = document.getElementById('dd-root');
@@ -430,23 +448,24 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       document.getElementById('dd-retry-load').addEventListener('click', () => { state.loaded=false; render(); loadState(); });
       return;
     }
+    document.body.classList.toggle('shopping-active',state.mode==='shopping');
     if(state.mode === 'shopping'){ renderShoppingMode(root); return; }
     root.innerHTML = `
       <div class="dd-header">
-        <div>
-          <h1>Dinner Rotation</h1>
+        <div class="brand"><div class="brand-mark">${icon('pot')}</div><div>
+          <h1>Roommate Recipes</h1>
           <div class="sub">${state.recipes.filter(r=>(r.bucket||'rotation')==='rotation').length} in rotation · ${state.recipes.filter(r=>r.bucket==='tryList').length} want to try · ${state.thisWeek.length} planned this week</div>
-        </div>
+        </div></div>
         <div class="dd-tabs">
-          <div class="dd-tab ${state.tab==='recipes'?'active':''}" data-tab="recipes">Recipe Box</div>
-          <div class="dd-tab ${state.tab==='week'?'active':''}" data-tab="week">This Week</div>
-          <div class="dd-tab ${state.tab==='grocery'?'active':''}" data-tab="grocery">Grocery List</div>
-          <div class="dd-tab" id="dd-shopping-mode-btn" style="background:#2f5233;color:#fff;border-color:#2f5233;">🛒 Shopping Mode</div>
+          <button type="button" class="dd-tab ${state.tab==='recipes'?'active':''}" data-tab="recipes">${icon('book')}<span>Recipe Box</span></button>
+          <button type="button" class="dd-tab ${state.tab==='week'?'active':''}" data-tab="week">${icon('calendar')}<span>This Week</span></button>
+          <button type="button" class="dd-tab ${state.tab==='grocery'?'active':''}" data-tab="grocery">${icon('list')}<span>Grocery List</span></button>
+          <button type="button" class="dd-tab" id="dd-shopping-mode-btn" style="background:#2f5233;color:#fff;border-color:#2f5233;">${icon('cart')}<span>Shopping Mode</span></button>
         </div>
       </div>
       <div style="margin:-10px 0 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <div class="dd-shared-note">Saved instantly to your shared Firebase database — every roommate sees the same data on any device.</div>
-        <button class="dd-btn secondary" id="dd-refresh" style="padding:5px 10px;font-size:11.5px;">Refresh</button>
+        <button class="dd-btn secondary" id="dd-refresh" style="padding:5px 10px;font-size:11.5px;">${icon('refresh')} Refresh</button>
       </div>
       <div id="dd-body"></div>
     `;
@@ -469,13 +488,14 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       </div>
       <div class="dd-toolbar">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <div class="dd-chip ${state.bucketFilter===null?'on':''}" data-bucket="all">All</div>
-          <div class="dd-chip ${state.bucketFilter==='rotation'?'on':''}" data-bucket="rotation">Rotation</div>
-          <div class="dd-chip ${state.bucketFilter==='tryList'?'on':''}" data-bucket="tryList">Want to try</div>
+          <button type="button" class="dd-chip ${state.bucketFilter===null?'on':''}" data-bucket="all">All</button>
+          <button type="button" class="dd-chip ${state.bucketFilter==='favorites'?'on':''}" data-bucket="favorites">${icon('heart')} Favorites</button>
+          <button type="button" class="dd-chip ${state.bucketFilter==='rotation'?'on':''}" data-bucket="rotation">Rotation</button>
+          <button type="button" class="dd-chip ${state.bucketFilter==='tryList'?'on':''}" data-bucket="tryList">Want to try</button>
         </div>
         <div style="width:1px;background:var(--line);align-self:stretch;"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${PROTEINS.map(p => `<div class="dd-chip ${state.proteinFilter===p?'on':''}" data-protein="${esc(p)}">${esc(p)}</div>`).join('')}
+          ${PROTEINS.map(p => `<button type="button" class="dd-chip ${state.proteinFilter===p?'on':''}" data-protein="${esc(p)}">${esc(p)}</button>`).join('')}
         </div>
         <div style="width:1px;background:var(--line);align-self:stretch;"></div>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft);cursor:pointer;">
@@ -511,12 +531,15 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   }
 
   function renderRecipeGrid(body){
+    body.querySelectorAll("[data-bucket]").forEach(el=>el.classList.toggle("on",el.dataset.bucket===(state.bucketFilter||"all")));
+    body.querySelectorAll("[data-protein]").forEach(el=>el.classList.toggle("on",el.dataset.protein===state.proteinFilter));
     const list = filteredRecipes();
     const grid = document.getElementById('dd-recipes-grid');
     if(!grid) return;
     grid.innerHTML = list.map(r => recipeCardHtml(r)).join('') || `<div class="dd-empty"><div class="display">No recipes match</div>Try a different search or filter.</div>`;
-    grid.querySelectorAll('.dd-card').forEach(el => el.addEventListener('click', ev => { if(ev.target.closest('.dd-check')) return; if(state.tapOpensView) openRecipeViewModal(el.dataset.id); else openRecipeModal(el.dataset.id); }));
-    grid.querySelectorAll('.dd-check').forEach(el => el.addEventListener('click', async ev => { ev.stopPropagation(); await toggleWeek(el.dataset.id); renderRecipeGrid(body); }));
+    grid.querySelectorAll('.dd-card').forEach(el => el.addEventListener('click', ev => { if(ev.target.closest('.dd-check,.dd-favorite')) return; if(state.tapOpensView) openRecipeViewModal(el.dataset.id); else openRecipeModal(el.dataset.id); }));
+    grid.querySelectorAll('.dd-check').forEach(el => el.addEventListener('click', async ev => { ev.stopPropagation(); await toggleWeek(el.dataset.id); render(); }));
+    bindFavorites(grid,()=>renderRecipeGrid(body));
   }
 
   function recipeCardHtml(r){
@@ -526,8 +549,8 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     const preview = noIngr ? '' : r.ingredients.slice(0,4).map(i=>i.name).join(', ') + (r.ingredients.length>4?'…':'');
     const total = (r.prepMinutes||0) + (r.cookMinutes||0);
     return `
-      <div class="dd-card" data-id="${r.id}">
-        <div class="dd-check ${inWeek?'on':''}" data-id="${r.id}" title="${inWeek?'Remove from this week':'Add to this week'}">${inWeek?'✓':''}</div>
+      <div class="dd-card recipe-card" data-id="${esc(r.id)}">
+        ${cardTop(r)}
         <h3>${esc(r.name)}</h3>
         <div class="meta">
           ${isTry?`<span class="dd-tag dd-badge-try">Want to try</span>`:''}
@@ -539,6 +562,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
           ${noIngr?`<span class="dd-tag dd-badge-warn">needs ingredients</span>`:''}
         </div>
         <div class="ingr-preview">${esc(preview)}</div>
+        ${cardActions(r,inWeek)}
       </div>
     `;
   }
@@ -1001,7 +1025,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
           </div>
         `).join('') : `<div class="dd-shared-none">No overlapping ingredients yet.</div>`}
       </div>
-      <div class="dd-help">Tip: leftover recipes fill 2 slots automatically. Click a recipe's checkbox in the Recipe Box, or use "Suggest my week".</div>
+      <div class="dd-help">Tip: leftover recipes fill 2 slots automatically. Use + Add to Week on a recipe in the Recipe Box, or use "Suggest my week".</div>
       <h3 style="margin-top:32px;border-top:1px solid var(--line);padding-top:24px;">Your Recipe Box</h3>
       <div id="dd-inline-recipes"></div>
     `;
@@ -1270,6 +1294,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     const catOrder = CATS.filter(c => groups[c]);
     const missing = groceryRecipeIds().map(id=>getRecipe(id)).filter(r => r && (!r.ingredients || r.ingredients.length===0));
     body.innerHTML = `
+      ${shoppingProgress(groceryRows(groups))}
       <div class="dd-toolbar">
         <span class="dd-help">Combined from: ${groceryRecipeIds().map(id=>esc(getRecipe(id)?.name||'')).join(', ') || 'nothing planned yet'}</span>
         <div style="flex:1;"></div>
@@ -1342,7 +1367,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       delete state.staplesActive[el.dataset.unstaple]; await saveMeta(); renderGrocery(body);
     }));
     document.getElementById('dd-manage-staples').addEventListener('click', () => openStaplesModal(body));
-    document.getElementById('dd-reset-check').addEventListener('click', async () => { state.checkedGrocery = {}; await saveMeta(); renderGrocery(body); });
+    document.getElementById('dd-reset-check').addEventListener('click', async () => { state.checkedGrocery = {}; state.extraGrocery.forEach(item=>item.checked=false); await saveMeta(); renderGrocery(body); });
     document.getElementById('dd-clear-grocery').addEventListener('click', async () => { if(await clearGroceryList()) render(); });
     const restore = document.getElementById('dd-restore-grocery');
     if(restore) restore.addEventListener('click', async () => { await restoreGroceryRecipeItems(); render(); });
@@ -1366,47 +1391,35 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   }
 
   function renderShoppingMode(root){
-    const groups = buildGroceryList();
-    let rows = [];
-    Object.entries(groups).forEach(([cat, items]) => {
-      Object.values(items).forEach(item => {
-        const key = cat+'|'+item.name+'|'+item.unit;
-        if(item.isStaple && !state.staplesActive[key]) return;
-        const displayAmt = formatAmount(item.amount);
-        const amtDisplay = item.unit==='count' ? displayAmt : `${displayAmt} ${item.unit}`;
-        const qtyPart = amtDisplay.trim();
-        const label = qtyPart ? `${item.name} (${qtyPart})` : item.name;
-        rows.push({ type:'recipe', key, label, sortName: item.name, from: item.from.join(' & '), checked: !!state.checkedGrocery[key] });
-      });
-    });
-    state.extraGrocery.forEach(item => { rows.push({ type:'extra', key:item.id, label:item.name, sortName:item.name, from:'', checked:!!item.checked }); });
-    rows.sort((a,b) => {
-      if(a.checked !== b.checked) return a.checked ? 1 : -1;
-      return a.sortName.toLowerCase().localeCompare(b.sortName.toLowerCase());
-    });
+    const rows=groceryRows(buildGroceryList());
+    const pending=rows.filter(r=>!r.checked), done=rows.filter(r=>r.checked);
+    const categories=[...CATS,...new Set(pending.map(r=>r.category).filter(c=>!CATS.includes(c)))];
+    const pendingHtml=shoppingView==='category'?categories.map(cat=>{const group=pending.filter(r=>r.category===cat);return group.length?`<section class="shop-group"><h2>${esc(cat)} <span>${group.length}</span></h2>${group.map(shoppingRow).join('')}</section>`:'';}).join(''):`<div class="shop-group">${pending.map(shoppingRow).join('')}</div>`;
     root.innerHTML = `
       <div class="shop-header">
-        <h1>🛒 Shopping Mode</h1>
+        <h1>${icon('cart')} Shopping Mode</h1>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="dd-btn danger" id="shop-clear">Clear List</button>
           ${state.clearedGroceryRecipes.length ? `<button class="dd-btn secondary" id="shop-restore">Restore recipe items</button>` : ''}
           <button class="dd-btn secondary" id="shop-exit">Exit</button>
         </div>
       </div>
+      ${shoppingProgress(rows)}
       <div class="shop-add-row">
         <input type="text" id="shop-add-input" placeholder="Add an item not tied to a recipe…"/>
         <button class="dd-btn" id="shop-add-btn">Add</button>
       </div>
+      <div class="shop-view-switch" aria-label="Shopping list layout">
+        <button type="button" data-shop-view="category" class="${shoppingView==='category'?'active':''}" aria-pressed="${shoppingView==='category'}">By category</button>
+        <button type="button" data-shop-view="flat" class="${shoppingView==='flat'?'active':''}" aria-pressed="${shoppingView==='flat'}">Single list</button>
+      </div>
       <div class="shop-list" id="shop-list">
-        ${rows.length ? rows.map(r => `
-          <div class="shop-row ${r.checked?'checked':''}" data-type="${r.type}" data-key="${esc(r.key)}">
-            <div class="shop-box">${r.checked?'✓':''}</div>
-            <div>${esc(r.label)}</div>
-            ${r.from?`<div class="shop-from">${esc(r.from)}</div>`:''}
-          </div>
-        `).join('') : `<div class="dd-empty"><div class="display">Nothing on the list yet</div>${state.clearedGroceryRecipes.length ? 'Your planned recipes are unchanged. Add items above or restore recipe items.' : 'Plan some recipes for this week, or add items above.'}</div>`}
+        ${pending.length?pendingHtml:rows.length?`<div class="dd-empty"><div class="display">All items purchased</div>You're all set.</div>`:`<div class="dd-empty"><div class="display">Nothing on the list yet</div>${state.clearedGroceryRecipes.length?'Your planned recipes are unchanged. Add items above or restore recipe items.':'Plan some recipes for this week, or add items above.'}</div>`}
+        ${done.length?`<details class="shop-purchased" ${purchasedOpen?'open':''}><summary>Purchased (${done.length})</summary><div class="shop-group">${done.map(shoppingRow).join('')}</div></details>`:''}
       </div>
     `;
+    root.querySelectorAll('[data-shop-view]').forEach(el=>el.addEventListener('click',()=>{shoppingView=el.dataset.shopView;try{localStorage.setItem('recipe-shopping-view',shoppingView);}catch(e){} renderShoppingMode(root);}));
+    const purchased=root.querySelector('.shop-purchased');if(purchased)purchased.addEventListener('toggle',()=>{purchasedOpen=purchased.open;});
     document.getElementById('shop-clear').addEventListener('click', async () => { if(await clearGroceryList()) render(); });
     const restore = document.getElementById('shop-restore');
     if(restore) restore.addEventListener('click', async () => { await restoreGroceryRecipeItems(); render(); });
@@ -1418,6 +1431,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       state.extraGrocery.push({ id: 'x'+Math.random().toString(36).slice(2,9), name: val, checked:false });
       input.value = '';
       renderShoppingMode(root);
+      document.getElementById('shop-add-input').focus();
       saveMeta();
     });
     document.getElementById('shop-add-input').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('shop-add-btn').click(); });
@@ -1428,7 +1442,9 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       } else {
         state.checkedGrocery[el.dataset.key] = !state.checkedGrocery[el.dataset.key];
       }
+      const y=window.scrollY;
       renderShoppingMode(root);
+      window.scrollTo(0,y);
       saveMeta();
     }));
   }
