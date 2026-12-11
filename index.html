@@ -456,7 +456,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       const key=groceryItemKey(cat,item);
       if(item.isStaple&&!groceryFlag(state.staplesActive,cat,item,false))return;
       const qty=shoppingQuantity(item);
-      rows.push({type:'recipe',category:cat,key,label:qty?`${item.name} (${qty})`:item.name,sortName:item.name,from:item.from.join(' & '),checked:groceryFlag(state.checkedGrocery,cat,item,true)});
+      rows.push({type:'recipe',category:cat,key,label:qty?`${shoppingDisplayName(item)} (${qty})`:shoppingDisplayName(item),sortName:item.name,from:item.from.join(' & '),checked:groceryFlag(state.checkedGrocery,cat,item,true)});
     }));
     state.extraGrocery.forEach(item=>rows.push({type:'extra',category:guessCategory(item.name),key:item.id,label:item.name,sortName:item.name,from:'',checked:!!item.checked}));
     return rows.sort((a,b)=>a.sortName.localeCompare(b.sortName,undefined,{sensitivity:'base'}));
@@ -1321,27 +1321,71 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     }
     return String(+value.toFixed(6));
   }
+  // One shopping row per ingredient; quantities retain their own measurement units.
+  function shoppingIdentity(identity,measure){
+    const originalName=identity.name;
+    const legacyUnit=measure.unit;
+    let name=originalName, unit=measure.unit, factor=measure.factor, original=measure.original;
+    if(['garlic','garlic cloves','garlic bulbs'].includes(name)){
+      name='garlic';
+      if(unit==='count')unit=originalName==='garlic cloves'?'clove':originalName==='garlic bulbs'?'bulb':'unspecified';
+      else if(['clove','cloves'].includes(unit))unit='clove';
+      else if(['bulb','bulbs','head','heads'].includes(unit))unit='bulb';
+    }
+    // Exact volume conversions; keep weight, volume and whole counts separate.
+    if(['cup','tbsp','tsp'].includes(unit)){
+      factor*=unit==='cup'?48:unit==='tbsp'?3:1;
+      unit='volume';
+    }
+    return {name,unit,factor,original,legacyUnit,originalName};
+  }
+  function shoppingUnitLabel(unit,value){
+    if(unit==='count')return '';
+    if(unit==='unspecified')return ' unspecified';
+    if(['clove','bulb','can','jar','package'].includes(unit))return ' '+unit+(Math.abs(value-1)<1e-8?'':'s');
+    return ' '+unit;
+  }
   function shoppingQuantity(item){
-    let unit=item.unit, value=item.amount;
-    if(unit==='lb'&&item.units.size===1&&item.units.has('oz')){unit='oz';value*=16;}
-    if(unit==='g'&&item.units.has('kg')&&(!item.units.has('g')||value>=1000)){unit='kg';value/=1000;}
     const parts=[];
-    if(item.hasAmount)parts.push(`${shoppingFormatAmount(value)}${unit==='count'?'':' '+unit}`);
-    for(const entry of item.unquantified)parts.push(entry);
+    const measures=[...item.measures.values()].sort((a,b)=> (a.unit==='count'?-1:b.unit==='count'?1:a.unit==='unspecified'?-1:b.unit==='unspecified'?1:0));
+    for(const m of measures){
+      let unit=m.unit,value=m.amount;
+      if(unit==='lb'&&m.units.size===1&&m.units.has('oz')){unit='oz';value*=16;}
+      if(unit==='g'&&m.units.has('kg')&&(!m.units.has('g')||value>=1000)){unit='kg';value/=1000;}
+      if(unit==='volume'){
+        unit=m.units.has('cup')?'cup':m.units.has('tbsp')?'tbsp':'tsp';
+        value/=unit==='cup'?48:unit==='tbsp'?3:1;
+      }
+      if(m.hasAmount){
+        const suffix=unit==='count'&&measures.length>1?(item.category==='Produce'?' whole':' count'):shoppingUnitLabel(unit,value);
+        parts.push(shoppingFormatAmount(value)+suffix);
+      }
+      parts.push(...m.unquantified);
+    }
     let qty=parts.join(' + ');
     const sizes=Object.entries(item.sizes).map(([size,n])=>`${shoppingFormatAmount(n)} ${size}`);
     if(sizes.length)qty+=(qty?'; ':'')+'including '+sizes.join(', ');
     return qty;
   }
-  function groceryItemKey(cat,item){return 'shop-v2|'+JSON.stringify([cat,item.name,item.unit]);}
+  const SHOP_SINGULAR = new Map(Object.entries({
+    'yellow onions':'yellow onion','red onions':'red onion','white onions':'white onion','sweet onions':'sweet onion','vidalia onions':'vidalia onion','green onions':'green onion','shallots':'shallot','green bell peppers':'green bell pepper','red bell peppers':'red bell pepper','yellow bell peppers':'yellow bell pepper','orange bell peppers':'orange bell pepper','jalapeños':'jalapeño','serrano peppers':'serrano pepper','carrots':'carrot','baby carrots':'baby carrot','potatoes':'potato','russet potatoes':'russet potato','yukon gold potatoes':'yukon gold potato','red potatoes':'red potato','sweet potatoes':'sweet potato','tomatoes':'tomato','roma tomatoes':'roma tomato','cherry tomatoes':'cherry tomato','grape tomatoes':'grape tomato','lemons':'lemon','limes':'lime','oranges':'orange','apples':'apple','bananas':'banana','avocados':'avocado','cucumbers':'cucumber','eggplants':'eggplant','mushrooms':'mushroom','button mushrooms':'button mushroom','cremini mushrooms':'cremini mushroom','portobello mushrooms':'portobello mushroom','leeks':'leek','radishes':'radish','pears':'pear','peaches':'peach','strawberries':'strawberry','blueberries':'blueberry','raspberries':'raspberry','chicken breasts':'chicken breast','boneless skinless chicken breasts':'boneless skinless chicken breast','chicken thighs':'chicken thigh','boneless skinless chicken thighs':'boneless skinless chicken thigh','chicken drumsticks':'chicken drumstick','chicken wings':'chicken wing','pork chops':'pork chop','steaks':'steak','eggs':'egg','large eggs':'large egg','egg whites':'egg white','egg yolks':'egg yolk','tortillas':'tortilla','flour tortillas':'flour tortilla','corn tortillas':'corn tortilla','hamburger buns':'hamburger bun','hot dog buns':'hot dog bun','pickles':'pickle','chickpeas':'chickpea','black beans':'black bean','kidney beans':'kidney bean','black peppercorns':'black peppercorn','white peppercorns':'white peppercorn','cumin seeds':'cumin seed','cinnamon sticks':'cinnamon stick'
+  }));
+  function shoppingDisplayName(item){
+    const count=item.measures.get('count');
+    return item.measures.size===1&&count&&count.hasAmount&&!count.unquantified.length&&Math.abs(count.amount-1)<1e-8?(SHOP_SINGULAR.get(item.name)||item.name):item.name;
+  }
+  function groceryItemKey(cat,item){return 'shop-v3|'+JSON.stringify([cat,item.name]);}
   function groceryFlag(flags,cat,item,all){
     const key=groceryItemKey(cat,item);
-    if(Object.prototype.hasOwnProperty.call(flags,key))return !!flags[key];
-    const keys=[...item.legacyKeys];
-    return keys.length>0&&(all?keys.every(k=>!!flags[k]):keys.some(k=>!!flags[k]));
+    const has=k=>Object.prototype.hasOwnProperty.call(flags,k);
+    if(has(key))return !!flags[key];
+    // Preserve previous checkmarks only when every old row in a merged item was purchased.
+    const values=[...item.previousRows.entries()].map(([k,keys])=>has(k)?!!flags[k]:(all?[...keys].every(old=>!!flags[old]):[...keys].some(old=>!!flags[old])));
+    return values.length>0&&(all?values.every(Boolean):values.some(Boolean));
   }
   function isStapleName(name){
     const identity=shoppingName(name).name;
+    // Garlic forms share a row, but an explicit garlic-clove staple must not hide bulbs.
     return state.staples.some(s=>String(s).trim()&&shoppingName(s).name===identity);
   }
 
@@ -1377,22 +1421,30 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       if(!r)return;
       (r.ingredients||[]).forEach(ing=>{
         if(!ing||!String(ing.name||'').trim())return;
-        const measure=shoppingMeasure(ing.unit);
-        const identity=shoppingName(ing.name,measure.unit);
+        const oldMeasure=shoppingMeasure(ing.unit);
+        const identity=shoppingName(ing.name,oldMeasure.unit);
+        const measure=shoppingIdentity(identity,oldMeasure);
         const cat=identity.category||ing.category||'Other';
         const bucket=groups[cat]||(groups[cat]=Object.create(null));
-        const key=JSON.stringify([identity.name,measure.unit]);
-        const item=bucket[key]||(bucket[key]={name:identity.name,unit:measure.unit,amount:0,hasAmount:false,unquantified:[],units:new Set(),sizes:Object.create(null),from:[],legacyKeys:new Set(),isStaple:isStapleName(identity.name)});
-        item.units.add(measure.original);
-        item.legacyKeys.add((ing.category||'Other')+'|'+ing.name+'|'+ing.unit);
+        const key=measure.name;
+        const staple=isStapleName(identity.name)||isStapleName(measure.name);
+        const item=bucket[key]||(bucket[key]={name:measure.name,category:cat,measures:new Map(),sizes:Object.create(null),from:[],previousRows:new Map(),isStaple:staple});
+        item.isStaple=item.isStaple&&staple;
+        let m=item.measures.get(measure.unit);
+        if(!m){m={unit:measure.unit,amount:0,hasAmount:false,unquantified:[],units:new Set()};item.measures.set(measure.unit,m);}
+        m.units.add(measure.original);
+        const oldKey='shop-v2|'+JSON.stringify([cat,identity.name,measure.legacyUnit]);
+        if(!item.previousRows.has(oldKey))item.previousRows.set(oldKey,new Set());
+        item.previousRows.get(oldKey).add((ing.category||'Other')+'|'+ing.name+'|'+ing.unit);
         const amount=shoppingAmount(ing.amount);
         if(amount!==null){
-          item.amount+=amount*measure.factor;item.hasAmount=true;
+          m.amount+=amount*measure.factor;m.hasAmount=true;
           if(identity.size)item.sizes[identity.size]=(item.sizes[identity.size]||0)+amount;
         }else{
           const raw=String(ing.amount??'').trim();
-          const note=raw?`${raw}${measure.original==='count'?'':' '+measure.original}`:'amount not specified';
-          item.unquantified.push(note+(identity.size?' ('+identity.size+')':''));
+          const unit=measure.unit==='volume'?measure.original:measure.unit==='lb'||measure.unit==='g'?measure.original:measure.unit;
+          const note=raw?raw+shoppingUnitLabel(unit,2):'amount not specified'+(unit==='count'||unit==='unspecified'?'':' ('+unit+')');
+          m.unquantified.push(note+(identity.size?' ('+identity.size+')':''));
         }
         if(!item.from.includes(r.name))item.from.push(r.name);
       });
