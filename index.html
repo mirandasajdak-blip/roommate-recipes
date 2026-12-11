@@ -406,30 +406,62 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     return "Other";
   }
 
-  function parseIngredientBlock(text){
-    if(!text || !text.trim()) return [];
-    let lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
-    if(lines.length === 1 && lines[0].includes(',')){
-      lines = lines[0].split(',').map(l => l.trim()).filter(Boolean);
-    }
-    const qtyRe = /^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*/;
-    const results = [];
-    for(const line of lines){
-      let rest = line;
-      let amount = '';
-      const qm = rest.match(qtyRe);
-      if(qm){ amount = qm[1]; rest = rest.slice(qm[0].length).trim(); }
-      let unit = 'count';
-      const words = rest.split(/\s+/);
-      if(words.length){
-        const first = words[0].toLowerCase().replace(/\.$/, '');
-        if(UNIT_SYNONYMS[first]){ unit = UNIT_SYNONYMS[first]; rest = words.slice(1).join(' '); }
+  // Read pasted quantities, including Unicode fractions, without changing ingredient wording.
+  function normalizeFractionText(raw){
+    const fractions={'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅙':'1/6','⅚':'5/6'};
+    const s=String(raw??'');
+    return s.replace(/[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g,(v,offset)=>((offset>0&&/\d/.test(s[offset-1]))?' ':'')+fractions[v]).replace(/⁄/g,'/');
+  }
+  function readIngredientLine(text){
+    let rest=normalizeFractionText(String(text||'').trim());
+    const original=rest;
+    let amount='',unit='count';
+    // A quantity must end at whitespace or a recognized attached measurement.
+    const qm=rest.match(/^(\d+\s+\d+\s*\/\s*\d+|\d+\s*\/\s*\d+|\d+(?:\.\d+)?|\.\d+)(?=\s|$|[a-zA-Z])/);
+    if(qm){
+      const tail=rest.slice(qm[0].length);
+      const attached=tail.match(/^([a-zA-Z]+)\.?\s+/);
+      if(!tail||/^\s/.test(tail)||(attached&&UNIT_SYNONYMS[attached[1].toLowerCase()])){
+        amount=qm[1].replace(/\s*\/\s*/g,'/');rest=tail.trim();
       }
-      const name = rest.trim().toLowerCase();
-      if(!name) continue;
-      results.push({ name, amount, unit, category: guessCategory(name) });
     }
-    return results;
+    if(amount){
+      const um=rest.match(/^([a-zA-Z]+)\.?\s+/);
+      if(um&&UNIT_SYNONYMS[um[1].toLowerCase()]){unit=UNIT_SYNONYMS[um[1].toLowerCase()];rest=rest.slice(um[0].length).trim();}
+      // An ingredient name must remain after the quantity.
+      if(!rest){rest=original;amount='';unit='count';}
+    }
+    return {name:rest.toLowerCase(),amount,unit};
+  }
+  function parseIngredientBlock(text){
+    if(!text||!text.trim())return [];
+    let lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    if(lines.length===1&&lines[0].includes(',')){
+      // Preserve preparation commas, e.g. "1 onion, diced". Split quantified entries.
+      const chunks=lines[0].split(/,\s*(?=(?:\d|\.\d|[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]))/).map(l=>l.trim()).filter(Boolean);
+      if(chunks.length>1)lines=chunks;
+      else if(!readIngredientLine(lines[0]).amount&&!shoppingName(lines[0]).category&&!new RegExp('(?:,\\s*|\\s+)'+SHOP_PREP+'$','i').test(lines[0]))lines=lines[0].split(',').map(l=>l.trim()).filter(Boolean);
+    }
+    return lines.map(readIngredientLine).filter(ing=>ing.name).map(ing=>({...ing,category:shoppingName(ing.name,ing.unit).category||guessCategory(ing.name)}));
+  }
+  // Repair old parser output on read for shopping only. Never write back to the recipe.
+  function shoppingIngredient(ing){
+    const name=String(ing.name||'').trim();
+    const rawAmount=String(ing.amount??'').trim();
+    const unit=shoppingMeasure(ing.unit).original;
+    if(unit!=='count')return ing;
+    const parsed=readIngredientLine(name);
+    if(!parsed.amount)return ing;
+    const known=shoppingName(parsed.name,parsed.unit).category;
+    if(!rawAmount&&(parsed.unit!=='count'||(known&&/[/¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/.test(parsed.amount)))){
+      return {...ing,...parsed};
+    }
+    // Old parser split "1½ cups" into amount=1 and name="½ cups ...".
+    const part=shoppingAmount(parsed.amount);
+    if(/^\d+$/.test(rawAmount)&&part!==null&&part>0&&part<1&&(parsed.unit!=='count'||known)){
+      return {...ing,...parsed,amount:rawAmount+' '+parsed.amount};
+    }
+    return ing;
   }
 
   function filteredRecipes(){
@@ -1304,8 +1336,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   function shoppingAmount(raw){
     let s=String(raw??'').trim();
     if(!s)return null;
-    const unicode={'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅙':'1/6','⅚':'5/6'};
-    s=s.replace(/[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g,(v,offset)=>((offset>0&&/\d/.test(s[offset-1]))?' ':'')+unicode[v]).replace(/⁄/g,'/');
+    s=normalizeFractionText(s);
     const mixed=s.match(/^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/);
     if(mixed&&+mixed[3]>0)return +(mixed[1]||0)+(+mixed[2]/+mixed[3]);
     if(/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)&&Number.isFinite(+s))return +s;
@@ -1358,13 +1389,16 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       }
       if(m.hasAmount){
         const suffix=unit==='count'&&measures.length>1?(item.category==='Produce'?' whole':' count'):shoppingUnitLabel(unit,value);
-        parts.push(shoppingFormatAmount(value)+suffix);
+        const sizes=Object.entries(item.sizes);
+        const fullySized=unit==='count'&&sizes.length>0&&Math.abs(sizes.reduce((sum,[,n])=>sum+n,0)-value)<1e-8;
+        parts.push(fullySized?sizes.map(([size,n])=>`${shoppingFormatAmount(n)} ${size}`).join(' + '):shoppingFormatAmount(value)+suffix);
       }
       parts.push(...m.unquantified);
     }
     let qty=parts.join(' + ');
-    const sizes=Object.entries(item.sizes).map(([size,n])=>`${shoppingFormatAmount(n)} ${size}`);
-    if(sizes.length)qty+=(qty?'; ':'')+'including '+sizes.join(', ');
+    const sizes=Object.entries(item.sizes);
+    const count=item.measures.get('count');
+    if(sizes.length&&count&&Math.abs(sizes.reduce((sum,[,n])=>sum+n,0)-count.amount)>=1e-8)qty+=(qty?'; ':'')+'including '+sizes.map(([size,n])=>`${shoppingFormatAmount(n)} ${size}`).join(', ');
     return qty;
   }
   const SHOP_SINGULAR = new Map(Object.entries({
@@ -1372,7 +1406,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
   }));
   function shoppingDisplayName(item){
     const count=item.measures.get('count');
-    return item.measures.size===1&&count&&count.hasAmount&&!count.unquantified.length&&Math.abs(count.amount-1)<1e-8?(SHOP_SINGULAR.get(item.name)||item.name):item.name;
+    return item.measures.size===1&&count&&count.hasAmount&&!count.unquantified.length&&count.amount>0&&count.amount<=1+1e-8?(SHOP_SINGULAR.get(item.name)||item.name):item.name;
   }
   function groceryItemKey(cat,item){return 'shop-v3|'+JSON.stringify([cat,item.name]);}
   function groceryFlag(flags,cat,item,all){
@@ -1380,7 +1414,7 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
     const has=k=>Object.prototype.hasOwnProperty.call(flags,k);
     if(has(key))return !!flags[key];
     // Preserve previous checkmarks only when every old row in a merged item was purchased.
-    const values=[...item.previousRows.entries()].map(([k,keys])=>has(k)?!!flags[k]:(all?[...keys].every(old=>!!flags[old]):[...keys].some(old=>!!flags[old])));
+    const values=[...item.previousRows.entries()].map(([k,keys])=>{const v3=item.previousV3?.get(k);return v3&&has(v3)?!!flags[v3]:has(k)?!!flags[k]:(all?[...keys].every(old=>!!flags[old]):[...keys].some(old=>!!flags[old]));});
     return values.length>0&&(all?values.every(Boolean):values.some(Boolean));
   }
   function isStapleName(name){
@@ -1421,10 +1455,14 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
       if(!r)return;
       (r.ingredients||[]).forEach(ing=>{
         if(!ing||!String(ing.name||'').trim())return;
+        const fixed=shoppingIngredient(ing);
         const oldMeasure=shoppingMeasure(ing.unit);
-        const identity=shoppingName(ing.name,oldMeasure.unit);
-        const measure=shoppingIdentity(identity,oldMeasure);
-        const cat=identity.category||ing.category||'Other';
+        const oldIdentity=shoppingName(ing.name,oldMeasure.unit);
+        const oldGrouped=shoppingIdentity(oldIdentity,oldMeasure);
+        const oldCat=oldIdentity.category||ing.category||'Other';
+        const identity=shoppingName(fixed.name,shoppingMeasure(fixed.unit).unit);
+        const measure=shoppingIdentity(identity,shoppingMeasure(fixed.unit));
+        const cat=identity.category||fixed.category||'Other';
         const bucket=groups[cat]||(groups[cat]=Object.create(null));
         const key=measure.name;
         const staple=isStapleName(identity.name)||isStapleName(measure.name);
@@ -1433,15 +1471,17 @@ body { background-color:var(--bg); color:var(--ink); font-family:-apple-system,B
         let m=item.measures.get(measure.unit);
         if(!m){m={unit:measure.unit,amount:0,hasAmount:false,unquantified:[],units:new Set()};item.measures.set(measure.unit,m);}
         m.units.add(measure.original);
-        const oldKey='shop-v2|'+JSON.stringify([cat,identity.name,measure.legacyUnit]);
+        const oldKey='shop-v2|'+JSON.stringify([oldCat,oldIdentity.name,oldGrouped.legacyUnit]);
         if(!item.previousRows.has(oldKey))item.previousRows.set(oldKey,new Set());
         item.previousRows.get(oldKey).add((ing.category||'Other')+'|'+ing.name+'|'+ing.unit);
-        const amount=shoppingAmount(ing.amount);
+        if(!item.previousV3)item.previousV3=new Map();
+        item.previousV3.set(oldKey,'shop-v3|'+JSON.stringify([oldCat,oldGrouped.name]));
+        const amount=shoppingAmount(fixed.amount);
         if(amount!==null){
           m.amount+=amount*measure.factor;m.hasAmount=true;
           if(identity.size)item.sizes[identity.size]=(item.sizes[identity.size]||0)+amount;
         }else{
-          const raw=String(ing.amount??'').trim();
+          const raw=String(fixed.amount??'').trim();
           const unit=measure.unit==='volume'?measure.original:measure.unit==='lb'||measure.unit==='g'?measure.original:measure.unit;
           const note=raw?raw+shoppingUnitLabel(unit,2):'amount not specified'+(unit==='count'||unit==='unspecified'?'':' ('+unit+')');
           m.unquantified.push(note+(identity.size?' ('+identity.size+')':''));
